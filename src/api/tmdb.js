@@ -102,3 +102,11 @@ export async function getMovieCredits(id) {
 export function clearCache() {
   cache.clear();
 }
+
+export function healthCheck() {
+  return {
+    baseUrl: BASE_URL,
+    hasKey: Boolean(API_KEY),
+    cacheSize: cache.size,
+  };
+}

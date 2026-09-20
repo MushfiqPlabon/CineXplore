@@ -45,6 +45,7 @@ bun run build
 ```bash
 bun run lint
 ```
+
 ### Format
 
 ```bash

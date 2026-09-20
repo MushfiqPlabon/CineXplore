@@ -13,10 +13,17 @@ export default function MoviesPage({ navigateTo }) {
   const [selectedMovieId, setSelectedMovieId] = useState(null);
 
   useEffect(() => {
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    const qIndex = hash.indexOf("?");
+    const initialQuery =
+      qIndex !== -1
+        ? new URLSearchParams(hash.slice(qIndex + 1)).get("q") ?? ""
+        : "";
+
     let cancelled = false;
-    async function loadPopular() {
+    async function loadInitial() {
       try {
-        const data = await searchMovies("");
+        const data = await searchMovies(initialQuery);
         if (!cancelled) setMovies(data);
       } catch (err) {
         if (!cancelled) setError(err.message || "Something went wrong");
@@ -24,13 +31,18 @@ export default function MoviesPage({ navigateTo }) {
         if (!cancelled) setLoading(false);
       }
     }
-    loadPopular();
+    loadInitial();
     return () => {
       cancelled = true;
     };
   }, []);
 
   const handleSearch = useCallback(async (query) => {
+    if (typeof window !== "undefined") {
+      window.location.hash = query
+        ? `/movies?q=${encodeURIComponent(query)}`
+        : "/movies";
+    }
     try {
       setLoading(true);
       setError(null);
